@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var ADS_MODULE_VERSION = '1.1.0';
+  var ADS_MODULE_VERSION = '1.1.2';
 
   var STRINGS = {
     pt: {
@@ -47,35 +47,119 @@
     return defaultValue;
   }
 
+  function profileDefaults(adProfile) {
+    var p = {
+      closeAfter: 30,
+      showCountdown: true,
+      countdownLabel: 'Fechar em {s} s',
+      closeStyle: 'both',
+      closeLabel: 'Fechar',
+      mediaType: '',
+      mediaSrc: '',
+      targetUrl: '',
+      targetOpen: 'same',
+      ctaLabel: '',
+      clickMedia: true,
+      videoAutoplay: true,
+      videoMuted: true,
+      videoControls: false,
+      videoLoop: false,
+      overlayColor: '#000000',
+      locale: 'pt',
+    };
+    if (adProfile === 'narrated-video') {
+      p.mediaType = 'video';
+      p.videoAutoplay = true;
+      p.videoMuted = false;
+      p.videoControls = false;
+      p.videoLoop = false;
+      p.clickMedia = true;
+      p.targetOpen = 'external';
+      p.closeAfter = 15;
+      p.ctaLabel = 'Baixar no Google Play';
+    } else if (adProfile === 'silent-video') {
+      p.mediaType = 'video';
+      p.videoAutoplay = true;
+      p.videoMuted = true;
+      p.videoControls = false;
+      p.videoLoop = true;
+    } else if (adProfile === 'animated-banner') {
+      p.mediaType = 'image';
+      p.clickMedia = true;
+      p.closeAfter = 15;
+    } else if (adProfile === 'static-banner') {
+      p.mediaType = 'image';
+      p.clickMedia = true;
+    }
+    return p;
+  }
+
   function parseConfig() {
     var params = new URLSearchParams(window.location.search);
-    var closeAfter = parseInt(params.get('closeAfter') || '30', 10);
-    if (Number.isNaN(closeAfter)) closeAfter = 30;
+    var adProfile = (params.get('adProfile') || '').toLowerCase();
+    var d = profileDefaults(adProfile);
+
+    var closeAfterRaw = params.has('closeAfter')
+      ? params.get('closeAfter')
+      : String(d.closeAfter);
+    var closeAfter = parseInt(closeAfterRaw, 10);
+    if (Number.isNaN(closeAfter)) closeAfter = d.closeAfter;
     closeAfter = Math.max(0, Math.min(120, closeAfter));
 
-    var locale = params.get('locale') === 'en' ? 'en' : 'pt';
-    var closeStyle = (params.get('closeStyle') || 'both').toLowerCase();
+    var locale = params.has('locale')
+      ? params.get('locale') === 'en'
+        ? 'en'
+        : 'pt'
+      : d.locale;
+    var closeStyle = (
+      params.has('closeStyle') ? params.get('closeStyle') : d.closeStyle
+    ).toLowerCase();
     if (['x', 'label', 'both'].indexOf(closeStyle) === -1) closeStyle = 'both';
 
-    var targetOpen = (params.get('targetOpen') || 'same').toLowerCase();
+    var targetOpen = (
+      params.has('targetOpen') ? params.get('targetOpen') : d.targetOpen
+    ).toLowerCase();
     if (['same', 'external'].indexOf(targetOpen) === -1) targetOpen = 'same';
 
     return {
       version: ADS_MODULE_VERSION,
+      adProfile: adProfile || '',
       closeAfter: closeAfter,
-      showCountdown: parseBool(params.get('showCountdown'), true),
-      countdownLabel: params.get('countdownLabel') || 'Fechar em {s} s',
+      showCountdown: params.has('showCountdown')
+        ? parseBool(params.get('showCountdown'), true)
+        : d.showCountdown,
+      countdownLabel: params.has('countdownLabel')
+        ? params.get('countdownLabel')
+        : d.countdownLabel,
       closeStyle: closeStyle,
-      closeLabel: params.get('closeLabel') || 'Fechar',
-      mediaType: (params.get('mediaType') || '').toLowerCase(),
-      mediaSrc: params.get('mediaSrc') || '',
-      targetUrl: params.get('targetUrl') || '',
+      closeLabel: params.has('closeLabel')
+        ? params.get('closeLabel')
+        : d.closeLabel,
+      mediaType: (
+        params.has('mediaType') ? params.get('mediaType') : d.mediaType
+      ).toLowerCase(),
+      mediaSrc: params.has('mediaSrc') ? params.get('mediaSrc') : d.mediaSrc,
+      targetUrl: params.has('targetUrl') ? params.get('targetUrl') : d.targetUrl,
       targetOpen: targetOpen,
-      ctaLabel: params.get('ctaLabel') || '',
-      clickMedia: parseBool(params.get('clickMedia'), true),
-      videoAutoplay: parseBool(params.get('videoAutoplay'), true),
-      videoControls: parseBool(params.get('videoControls'), false),
-      overlayColor: params.get('overlayColor') || '#000000',
+      ctaLabel: params.has('ctaLabel') ? params.get('ctaLabel') : d.ctaLabel,
+      clickMedia: params.has('clickMedia')
+        ? parseBool(params.get('clickMedia'), true)
+        : d.clickMedia,
+      videoAutoplay: params.has('videoAutoplay')
+        ? parseBool(params.get('videoAutoplay'), true)
+        : d.videoAutoplay,
+      videoMuted: params.has('videoMuted')
+        ? parseBool(params.get('videoMuted'), true)
+        : d.videoMuted,
+      videoControls: params.has('videoControls')
+        ? parseBool(params.get('videoControls'), false)
+        : d.videoControls,
+      videoLoop: params.has('videoLoop')
+        ? parseBool(params.get('videoLoop'), false)
+        : d.videoLoop,
+      overlayColor: params.has('overlayColor')
+        ? params.get('overlayColor')
+        : d.overlayColor,
       locale: locale,
     };
   }
@@ -206,15 +290,16 @@
       video.playsInline = true;
       video.setAttribute('playsinline', '');
       video.controls = cfg.videoControls;
+      video.loop = cfg.videoLoop;
       if (cfg.videoAutoplay) {
         video.autoplay = true;
-        video.muted = true;
-        video.defaultMuted = true;
       }
+      video.muted = cfg.videoMuted;
+      video.defaultMuted = cfg.videoMuted;
       stage.appendChild(video);
 
       var unmuteBtn = document.getElementById('ads-unmute');
-      if (unmuteBtn && cfg.videoAutoplay) {
+      if (unmuteBtn && cfg.videoAutoplay && cfg.videoMuted) {
         unmuteBtn.textContent = t(cfg, 'unmute');
         video.addEventListener('play', function () {
           if (video.muted) unmuteBtn.hidden = false;
