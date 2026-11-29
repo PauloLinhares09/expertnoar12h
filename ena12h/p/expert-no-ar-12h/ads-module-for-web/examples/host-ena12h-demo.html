@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Ena12h — Ads-module-for-web</title>
+  <link rel="stylesheet" href="../host-snippet.css">
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 2rem 1.25rem;
+      line-height: 1.5;
+      background: #fafafa;
+      color: #222;
+    }
+  main {
+      max-width: 36rem;
+      margin: 0 auto;
+    }
+    button {
+      font: inherit;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      border: 0;
+      background: #1565c0;
+      color: #fff;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    button:focus-visible {
+      outline: 2px solid #0d47a1;
+      outline-offset: 2px;
+    }
+    p.note {
+      font-size: 0.9rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Expert no Ar 12H — demo</h1>
+    <p>Simulação de landing: o recurso fica atrás de um anúncio fullscreen (iframe), estilo app rewarded.</p>
+    <button type="button" id="btn-ver-oferta">Ver oferta Expert no Ar 12H</button>
+    <p class="note">Em produção, publique a pasta <code>dist/</code> ao lado deste HTML e ajuste os paths. Banner de exemplo: SVG local.</p>
+  </main>
+
+  <iframe
+    id="ena12h-promo-ad"
+    class="ads-module-for-web"
+    hidden
+    src="../viewer.html?closeAfter=30&amp;mediaType=image&amp;mediaSrc=catalog/banner/sample-banner.jpg&amp;targetUrl=https%3A%2F%2Fwww.expertnoar12h.com.br&amp;targetOpen=external&amp;ctaLabel=Ir%20para%20o%20site&amp;countdownLabel=Fechar%20em%20%7Bs%7D%20s&amp;closeLabel=Fechar&amp;closeStyle=both&amp;locale=pt"
+    title="Anúncio Expert no Ar 12H"
+    allow="autoplay; fullscreen"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+  ></iframe>
+
+  <script>
+    document.getElementById('btn-ver-oferta').addEventListener('click', function () {
+      document.getElementById('ena12h-promo-ad').hidden = false;
+    });
+    window.addEventListener('message', function (ev) {
+      if (!ev.data || !ev.data.type) return;
+      if (ev.data.type === 'ads-module:closed') {
+        var el = document.getElementById('ena12h-promo-ad');
+        if (el) el.hidden = true;
+      }
+      if (ev.data.type === 'ads-module:click' && ev.data.url) {
+        if (ev.data.targetOpen === 'external') {
+          window.open(ev.data.url, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = ev.data.url;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

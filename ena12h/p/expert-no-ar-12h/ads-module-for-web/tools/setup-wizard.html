@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ads-module-for-web — Setup Wizard</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; line-height: 1.45; color: #111; }
+    body { margin: 0; padding: 1.25rem; max-width: 42rem; }
+    h1 { font-size: 1.35rem; }
+    fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 1rem 0; padding: 1rem; }
+    legend { font-weight: 600; padding: 0 0.25rem; }
+    label { display: block; margin: 0.65rem 0 0.25rem; font-size: 0.95rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 0.5rem; font: inherit; box-sizing: border-box;
+    }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .row label { flex: 1 1 12rem; }
+    button.generate {
+      margin-top: 1rem; padding: 0.75rem 1.25rem; font: inherit;
+      background: #2e7d32; color: #fff; border: 0; border-radius: 8px; cursor: pointer;
+    }
+    pre {
+      background: #f5f5f5; padding: 1rem; overflow: auto; font-size: 0.8rem;
+      border-radius: 8px; white-space: pre-wrap; word-break: break-all;
+    }
+    #output { margin-top: 1.5rem; }
+    .hint { font-size: 0.85rem; color: #555; margin: 0.25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Ads-module-for-web — assistente de configuração</h1>
+  <p class="hint">Responda abaixo. O wizard gera o HTML para colar na sua landing page.</p>
+
+  <form id="wizard">
+    <fieldset>
+      <legend>Tempo e fechar</legend>
+      <label for="closeAfter">Quantos segundos até liberar o botão fechar? (0–120)</label>
+      <input type="number" id="closeAfter" name="closeAfter" min="0" max="120" value="30" required>
+
+      <label for="showCountdown">Mostrar countdown?</label>
+      <select id="showCountdown" name="showCountdown">
+        <option value="true" selected>Sim</option>
+        <option value="false">Não</option>
+      </select>
+
+      <label for="countdownLabel">Texto do countdown (<code>{s}</code> = segundos)</label>
+      <input type="text" id="countdownLabel" name="countdownLabel" value="Fechar em {s} s">
+
+      <label for="closeStyle">Estilo do botão fechar</label>
+      <select id="closeStyle" name="closeStyle">
+        <option value="both" selected>X e texto</option>
+        <option value="x">Só X</option>
+        <option value="label">Só texto</option>
+      </select>
+
+      <label for="closeLabel">Texto do botão fechar</label>
+      <input type="text" id="closeLabel" name="closeLabel" value="Fechar">
+    </fieldset>
+
+    <fieldset>
+      <legend>Destino do clique (obrigatório)</legend>
+      <label for="targetUrl">URL ou path ao clicar no CTA / mídia</label>
+      <input type="text" id="targetUrl" name="targetUrl" value="https://play.google.com/store" required>
+      <p class="hint">Ex.: loja de app, Hotmart, ou <code>/oferta.html</code> no mesmo site</p>
+
+      <label for="targetOpen">Abrir link em</label>
+      <select id="targetOpen" name="targetOpen">
+        <option value="same" selected>Mesma página / mesma aba</option>
+        <option value="external">Nova aba (loja externa)</option>
+      </select>
+
+      <label for="ctaLabel">Texto do botão verde (CTA)</label>
+      <input type="text" id="ctaLabel" name="ctaLabel" value="Baixar app">
+
+      <label for="clickMedia">Clique na imagem/vídeo também abre o link?</label>
+      <select id="clickMedia" name="clickMedia">
+        <option value="true" selected>Sim</option>
+        <option value="false">Não — só o botão CTA</option>
+      </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Mídia principal</legend>
+      <label for="mediaType">Tipo</label>
+      <select id="mediaType" name="mediaType">
+        <option value="image" selected>Imagem (banner)</option>
+        <option value="video">Vídeo</option>
+        <option value="html">HTML (mesma origem)</option>
+        <option value="iframe">Página em iframe (URL externa)</option>
+      </select>
+
+      <label for="mediaSrc">Caminho ou URL da mídia (relativo à pasta do viewer)</label>
+      <input type="text" id="mediaSrc" name="mediaSrc" value="catalog/banner/sample-banner.jpg" required>
+      <p class="hint">Ex.: <code>assets/meu-banner.jpg</code> se o arquivo fica em <code>ads-module-for-web/assets/</code></p>
+
+      <div class="row">
+        <label for="videoAutoplay">Vídeo — autoplay mudo?
+          <select id="videoAutoplay" name="videoAutoplay">
+            <option value="true" selected>Sim</option>
+            <option value="false">Não</option>
+          </select>
+        </label>
+        <label for="videoControls">Vídeo — controles?
+          <select id="videoControls" name="videoControls">
+            <option value="false" selected>Não</option>
+            <option value="true">Sim</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Aparência</legend>
+      <label for="overlayColor">Cor de fundo do anúncio</label>
+      <input type="text" id="overlayColor" name="overlayColor" value="#000000">
+
+      <label for="locale">Idioma (mensagens de erro)</label>
+      <select id="locale" name="locale">
+        <option value="pt" selected>Português</option>
+        <option value="en">English</option>
+      </select>
+
+      <label for="viewerPath">Caminho da pasta no site (a partir da sua LP)</label>
+      <input type="text" id="viewerPath" name="viewerPath" value="./ads-module-for-web/viewer.html">
+    </fieldset>
+
+    <fieldset>
+      <legend>Botão na página (opcional)</legend>
+      <label for="buttonLabel">Texto do botão que abre o anúncio</label>
+      <input type="text" id="buttonLabel" name="buttonLabel" value="Ver oferta">
+
+      <label for="iframeId">ID do iframe (sem espaços)</label>
+      <input type="text" id="iframeId" name="iframeId" value="meu-anuncio" pattern="[a-zA-Z][a-zA-Z0-9_-]*">
+    </fieldset>
+
+    <button type="submit" class="generate">Gerar código</button>
+  </form>
+
+  <section id="output" hidden>
+    <h2>Copie para sua landing page</h2>
+    <pre id="snippet"></pre>
+  </section>
+
+  <script>
+    (function () {
+      var form = document.getElementById('wizard');
+      var out = document.getElementById('output');
+      var pre = document.getElementById('snippet');
+
+      function buildQuery(data) {
+        var parts = [
+          'closeAfter=' + encodeURIComponent(data.closeAfter),
+          'showCountdown=' + encodeURIComponent(data.showCountdown),
+          'countdownLabel=' + encodeURIComponent(data.countdownLabel),
+          'closeStyle=' + encodeURIComponent(data.closeStyle),
+          'closeLabel=' + encodeURIComponent(data.closeLabel),
+          'mediaType=' + encodeURIComponent(data.mediaType),
+          'mediaSrc=' + encodeURIComponent(data.mediaSrc),
+          'targetUrl=' + encodeURIComponent(data.targetUrl),
+          'targetOpen=' + encodeURIComponent(data.targetOpen),
+          'ctaLabel=' + encodeURIComponent(data.ctaLabel),
+          'clickMedia=' + encodeURIComponent(data.clickMedia),
+          'videoAutoplay=' + encodeURIComponent(data.videoAutoplay),
+          'videoControls=' + encodeURIComponent(data.videoControls),
+          'overlayColor=' + encodeURIComponent(data.overlayColor),
+          'locale=' + encodeURIComponent(data.locale)
+        ];
+        return parts.join('&');
+      }
+
+      function cssPath(viewerPath) {
+        var base = viewerPath.replace(/viewer\.html.*$/i, '');
+        if (!base.endsWith('/')) base += '/';
+        return base + 'host-snippet.css';
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var fd = new FormData(form);
+        var data = Object.fromEntries(fd.entries());
+        var viewerPath = data.viewerPath || './ads-module-for-web/viewer.html';
+        var src = viewerPath + '?' + buildQuery(data);
+        var id = data.iframeId || 'meu-anuncio';
+        var css = cssPath(viewerPath);
+
+        var html = [
+          '<!-- Ads-module-for-web -->',
+          '<link rel="stylesheet" href="' + css + '">',
+          '',
+          '<iframe',
+          '  id="' + id + '"',
+          '  class="ads-module-for-web"',
+          '  hidden',
+          '  src="' + src + '"',
+          '  title="Anúncio"',
+          '  allow="autoplay; fullscreen"',
+          '  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"',
+          '></iframe>',
+          '',
+          '<button type="button" onclick="document.getElementById(\'' + id + '\').hidden=false">',
+          '  ' + (data.buttonLabel || 'Ver oferta'),
+          '</button>',
+          '',
+          '<!-- Listener: fechar + clique (loja / mesma página) -->',
+          '<script>',
+          'window.addEventListener("message",function(ev){',
+          'if(!ev.data||!ev.data.type)return;',
+          'var el=document.getElementById("' + id + '");',
+          'if(ev.data.type==="ads-module:closed"){if(el)el.hidden=true;}',
+          'if(ev.data.type==="ads-module:click"&&ev.data.url){',
+          'if(ev.data.targetOpen==="external")window.open(ev.data.url,"_blank","noopener,noreferrer");',
+          'else window.location.href=ev.data.url;}',
+          '});',
+          '<' + '/script>'
+        ].join('\n');
+
+        pre.textContent = html;
+        out.hidden = false;
+        out.scrollIntoView({ behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>

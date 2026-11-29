@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample — Catálogo Ads-module-for-web</title>
+  <link rel="stylesheet" href="../host-snippet.css">
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      background: #f0f4f8;
+      color: #1a1a1a;
+    }
+    main { max-width: 40rem; margin: 0 auto; }
+    h1 { font-size: 1.4rem; }
+    p.lead { color: #444; }
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      border: 1px solid #dde3ea;
+    }
+    .card h2 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+    .card p { margin: 0 0 0.75rem; font-size: 0.88rem; color: #555; }
+    .card code { font-size: 0.8rem; word-break: break-all; }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      font: inherit;
+      border: 0;
+      border-radius: 8px;
+      background: #1565c0;
+      color: #fff;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    button:focus-visible { outline: 2px solid #0d47a1; outline-offset: 2px; }
+    .err { color: #b71c1c; margin-top: 1rem; }
+    footer { margin-top: 2rem; font-size: 0.85rem; color: #666; }
+    footer a { color: #1565c0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Catálogo hardcoded — sample</h1>
+    <p class="lead">
+      Três criativos padrão em <code>catalog/</code> (banner JPEG, HTML, vídeo MP4).
+      Cada botão abre o <code>viewer.html</code> em iframe fullscreen com countdown de 15s.
+    </p>
+    <div class="grid" id="cards"></div>
+    <p class="err" id="load-err" hidden></p>
+    <footer>
+      Índice: <a href="../catalog/manifest.json">catalog/manifest.json</a> ·
+      <a href="../documentation/README.md">Documentação</a> ·
+      <a href="../catalog/README.md">Catálogo</a>
+    </footer>
+  </main>
+
+  <iframe
+    id="ads-viewer"
+    class="ads-module-for-web"
+    hidden
+    title="Anúncio"
+    allow="autoplay; fullscreen"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+  ></iframe>
+
+  <script>
+    (function () {
+      var CLOSE_AFTER = 15;
+      var iframe = document.getElementById('ads-viewer');
+      var cards = document.getElementById('cards');
+      var errEl = document.getElementById('load-err');
+
+      function viewerUrl(item) {
+        var q = [
+          'closeAfter=' + CLOSE_AFTER,
+          'mediaType=' + encodeURIComponent(item.mediaType),
+          'mediaSrc=' + encodeURIComponent(item.mediaSrc),
+          'targetUrl=' + encodeURIComponent(item.targetUrl || ''),
+          'targetOpen=' + encodeURIComponent(item.targetOpen || 'same'),
+          'ctaLabel=' + encodeURIComponent(item.ctaLabel || 'Abrir'),
+          'countdownLabel=' + encodeURIComponent('Fechar em {s} s'),
+          'closeLabel=' + encodeURIComponent('Fechar'),
+          'locale=pt'
+        ];
+        if (item.mediaType === 'video') {
+          q.push('videoAutoplay=' + (item.videoAutoplay !== false));
+          q.push('videoControls=' + !!item.videoControls);
+        }
+        return '../viewer.html?' + q.join('&');
+      }
+
+      function openAd(item) {
+        iframe.src = viewerUrl(item);
+        iframe.hidden = false;
+      }
+
+      fetch('../catalog/manifest.json')
+        .then(function (r) {
+          if (!r.ok) throw new Error('manifest');
+          return r.json();
+        })
+        .then(function (data) {
+          (data.items || []).forEach(function (item) {
+            var card = document.createElement('article');
+            card.className = 'card';
+            card.innerHTML =
+              '<h2>' + item.label + '</h2>' +
+              '<p><code>' + item.mediaSrc + '</code></p>';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Ver anúncio: ' + item.id;
+            btn.addEventListener('click', function () { openAd(item); });
+            card.appendChild(btn);
+            cards.appendChild(card);
+          });
+        })
+        .catch(function () {
+          errEl.textContent = 'Não foi possível carregar catalog/manifest.json (use servidor HTTP local).';
+          errEl.hidden = false;
+        });
+
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || !ev.data.type) return;
+        if (ev.data.type === 'ads-module:closed') {
+          iframe.hidden = true;
+        }
+        if (ev.data.type === 'ads-module:click' && ev.data.url) {
+          if (ev.data.targetOpen === 'external') {
+            window.open(ev.data.url, '_blank', 'noopener,noreferrer');
+          } else {
+            window.location.href = ev.data.url;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

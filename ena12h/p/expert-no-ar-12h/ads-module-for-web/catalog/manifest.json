@@ -1,0 +1,36 @@
+{
+  "version": "2",
+  "description": "Banco hardcoded de criativos para Ads-module-for-web",
+  "items": [
+    {
+      "id": "banner-default",
+      "label": "Banner (JPEG)",
+      "mediaType": "image",
+      "mediaSrc": "catalog/banner/sample-banner.jpg",
+      "targetUrl": "https://play.google.com/store",
+      "targetOpen": "external",
+      "ctaLabel": "Abrir Google Play (demo)",
+      "notes": "Também existe sample-banner.png na mesma pasta."
+    },
+    {
+      "id": "html-default",
+      "label": "HTML",
+      "mediaType": "html",
+      "mediaSrc": "catalog/html/sample-promo.html",
+      "targetUrl": "../documentation/QUICKSTART.html",
+      "targetOpen": "same",
+      "ctaLabel": "Ver documentação"
+    },
+    {
+      "id": "video-default",
+      "label": "Vídeo (MP4)",
+      "mediaType": "video",
+      "mediaSrc": "catalog/video/sample-ads-module.mp4",
+      "targetUrl": "https://apps.apple.com",
+      "targetOpen": "external",
+      "ctaLabel": "Abrir App Store (demo)",
+      "videoAutoplay": true,
+      "videoControls": false
+    }
+  ]
+}

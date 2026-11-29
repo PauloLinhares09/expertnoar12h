@@ -1682,6 +1682,7 @@
   }
   </style>
   <link rel="stylesheet" href="../expert-no-ar-12h/assets/player-vsl/player-vsl.css">
+  <link rel="stylesheet" href="../expert-no-ar-12h/ads-module-for-web/host-snippet.css">
 </head>
 <body>
   <div class="page" id="top">
@@ -3066,6 +3067,39 @@
       });
     })();
   })();
+  </script>
+  <iframe
+    id="ena12h-house-ad"
+    class="ads-module-for-web"
+    hidden
+    src="../expert-no-ar-12h/ads-module-for-web/viewer.html?closeAfter=30&amp;mediaType=video&amp;mediaSrc=catalog%2Fvideo%2Fsample-ads-module.mp4&amp;targetUrl=%23oferta&amp;targetOpen=same&amp;ctaLabel=Ver%20a%20oferta&amp;countdownLabel=Fechar%20em%20%7Bs%7D%20s&amp;closeLabel=Fechar&amp;locale=pt"
+    title="Anúncio"
+    allow="autoplay; fullscreen"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+  ></iframe>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var ad = document.getElementById('ena12h-house-ad');
+      if (ad) ad.hidden = false;
+    });
+    window.addEventListener('message', function (ev) {
+      if (!ev.data || typeof ev.data.type !== 'string') return;
+      if (ev.data.type === 'ads-module:closed') {
+        var el = document.getElementById('ena12h-house-ad');
+        if (el) el.hidden = true;
+      }
+      if (ev.data.type === 'ads-module:click') {
+        var url = ev.data.url;
+        if (!url) return;
+        var adEl = document.getElementById('ena12h-house-ad');
+        if (adEl) adEl.hidden = true;
+        if (ev.data.targetOpen === 'external') {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = url;
+        }
+      }
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Anúncio</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <div id="ads-root" class="ads-viewer" role="dialog" aria-modal="true" aria-labelledby="ads-chrome-label" hidden>
+    <header class="ads-chrome">
+      <p id="ads-chrome-label" class="ads-countdown" aria-live="polite"></p>
+      <div class="ads-close-wrap ads-close-wrap--locked" id="ads-close-wrap">
+        <button type="button" class="ads-close-btn" id="ads-close-btn" disabled aria-disabled="true" aria-label="Fechar">
+          <span class="ads-close-x" id="ads-close-x" aria-hidden="true">&times;</span>
+          <span class="ads-close-label" id="ads-close-label">Fechar</span>
+        </button>
+      </div>
+    </header>
+  <main class="ads-stage" id="ads-stage" tabindex="-1"></main>
+    <footer class="ads-cta-bar" id="ads-cta-bar">
+      <button type="button" class="ads-cta-btn" id="ads-cta-btn"></button>
+    </footer>
+    <div class="ads-error" id="ads-error" role="alert" hidden></div>
+    <button type="button" class="ads-unmute" id="ads-unmute" hidden>Ativar som</button>
+  </div>
+  <script src="viewer.js"></script>
+</body>
+</html>
