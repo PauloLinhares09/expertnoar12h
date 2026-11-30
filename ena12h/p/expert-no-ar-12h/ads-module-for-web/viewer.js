@@ -333,11 +333,29 @@
         });
       }
 
+      if (unmuteBtn) unmuteBtn.hidden = true;
+
       if (cfg.videoAutoplay) {
         var tryPlay = video.play();
         if (tryPlay && typeof tryPlay.catch === 'function') {
           tryPlay.catch(function () {
-            if (unmuteBtn) unmuteBtn.hidden = false;
+            if (unmuteBtn) unmuteBtn.hidden = true;
+            if (!cfg.videoMuted) {
+              video.muted = true;
+              var mutedPlay = video.play();
+              if (mutedPlay && typeof mutedPlay.then === 'function') {
+                mutedPlay.then(function () {
+                  video.muted = false;
+                  var withSound = video.play();
+                  if (withSound && typeof withSound.catch === 'function') {
+                    withSound.catch(function () {
+                      video.muted = true;
+                      video.play();
+                    });
+                  }
+                });
+              }
+            }
           });
         }
       }
