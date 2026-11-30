@@ -3102,6 +3102,13 @@
     })();
     window.addEventListener('message', function (ev) {
       if (!ev.data || typeof ev.data.type !== 'string') return;
+      if (ev.data.type === 'ads-module:complete' && ev.data.url) {
+        var frame = document.getElementById('ena12h-house-ad');
+        if (frame && ev.source === frame.contentWindow) {
+          window.location.href = ev.data.url;
+        }
+        return;
+      }
       if (ev.data.type === 'ads-module:closed') {
         var el = document.getElementById('ena12h-house-ad');
         if (el) el.hidden = true;

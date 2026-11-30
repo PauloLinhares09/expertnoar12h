@@ -205,6 +205,28 @@
     return false;
   }
 
+  function redirectWhenCountdownEnds(cfg) {
+    var url = resolveTargetUrl(cfg);
+    if (!url) return;
+
+    var sent = postToParent({
+      type: 'ads-module:complete',
+      version: cfg.version,
+      url: url,
+    });
+    if (sent) return;
+
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (e) {
+      /* parent must handle ads-module:complete */
+    }
+  }
+
   function navigateTarget(cfg) {
     var url = resolveTargetUrl(cfg);
     if (!url) return;
@@ -388,7 +410,7 @@
       if (cfg.showCountdown) {
         countdownEl.textContent = t(cfg, 'closeReady');
       }
-      btn.focus();
+      redirectWhenCountdownEnds(cfg);
     }
 
     function tick() {
