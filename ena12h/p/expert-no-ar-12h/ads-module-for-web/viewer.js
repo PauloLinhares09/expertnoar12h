@@ -318,43 +318,45 @@
       }
       video.muted = cfg.videoMuted;
       video.defaultMuted = cfg.videoMuted;
+      video.volume = 1;
       stage.appendChild(video);
 
       var unmuteBtn = document.getElementById('ads-unmute');
-      if (unmuteBtn && cfg.videoAutoplay && cfg.videoMuted) {
+      function showUnmute() {
+        if (!unmuteBtn || !video.muted) return;
+        unmuteBtn.hidden = false;
+      }
+      function unmuteFromGesture() {
+        video.muted = false;
+        video.volume = 1;
+        var resumed = video.play();
+        if (resumed && typeof resumed.catch === 'function') {
+          resumed.catch(function () {
+            showUnmute();
+          });
+        }
+        if (unmuteBtn) unmuteBtn.hidden = true;
+      }
+      if (unmuteBtn) {
         unmuteBtn.textContent = t(cfg, 'unmute');
-        video.addEventListener('play', function () {
-          if (video.muted) unmuteBtn.hidden = false;
-        });
+        unmuteBtn.hidden = true;
         unmuteBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
           ev.stopPropagation();
-          video.muted = false;
-          unmuteBtn.hidden = true;
+          unmuteFromGesture();
         });
       }
-
-      if (unmuteBtn) unmuteBtn.hidden = true;
 
       if (cfg.videoAutoplay) {
         var tryPlay = video.play();
         if (tryPlay && typeof tryPlay.catch === 'function') {
           tryPlay.catch(function () {
-            if (unmuteBtn) unmuteBtn.hidden = true;
-            if (!cfg.videoMuted) {
-              video.muted = true;
-              var mutedPlay = video.play();
-              if (mutedPlay && typeof mutedPlay.then === 'function') {
-                mutedPlay.then(function () {
-                  video.muted = false;
-                  var withSound = video.play();
-                  if (withSound && typeof withSound.catch === 'function') {
-                    withSound.catch(function () {
-                      video.muted = true;
-                      video.play();
-                    });
-                  }
-                });
-              }
+            video.muted = true;
+            var mutedPlay = video.play();
+            if (mutedPlay && typeof mutedPlay.then === 'function') {
+              mutedPlay.then(showUnmute);
+            } else {
+              showUnmute();
             }
           });
         }
